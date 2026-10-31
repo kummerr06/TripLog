@@ -50,8 +50,11 @@ namespace BeadandoProjekt.Services
             await Init();
             return await _db!.Table<Trip>().OrderByDescending(t => t.StartTime).ToListAsync();
         }
-        
-        
+        public async Task<int> DeleteTripAsync(Trip trip)
+        {
+            return await _db.DeleteAsync(trip);
+        }
+
         // --- TANKOLÁS FUNKCIÓK ---
 
         public async Task<int> SaveRefuelingAsync(Refueling refuel)

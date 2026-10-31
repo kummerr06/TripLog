@@ -7,11 +7,17 @@
     Shell.FlyoutBehavior="Disabled">
 
     <TabBar>
-        
+        <!-- GPS Követés / Utazás fül -->
+        <Tab Title="Utazás" Icon="dotnet_bot.png">
+            <ShellContent ContentTemplate="{DataTemplate views:TripPage}" />
+        </Tab>
+
+        <!-- Új Tankolás rögzítése -->
         <Tab Title="Tankolás" Icon="dotnet_bot.png">
             <ShellContent ContentTemplate="{DataTemplate views:RefuelPage}" />
         </Tab>
 
+        <!-- Tankolás előzmények és törlés -->
         <Tab Title="Előzmények" Icon="dotnet_bot.png">
             <ShellContent ContentTemplate="{DataTemplate views:HistoryPage}" />
         </Tab>
