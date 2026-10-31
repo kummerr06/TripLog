@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:BeadandoProjekt.ViewModels"
+             x:Class="BeadandoProjekt.Views.RefuelPage"
+             Title="Új Tankolás">
+
+    <ContentPage.BindingContext>
+        <viewmodels:RefuelViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="30">
+
+            <Label Text="Tankolás Rögzítése" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+
+            <Label Text="Dátum:" FontSize="16"/>
+            <DatePicker Date="{Binding Date}" />
+
+            <Label Text="Kilométeróra (km):" FontSize="16"/>
+            <Entry Text="{Binding OdometerInput}" Keyboard="Numeric" Placeholder="Pl. 145230" />
+
+            <Label Text="Tankolt mennyiség (liter):" FontSize="16"/>
+            <Entry Text="{Binding LitersInput}" Keyboard="Numeric" Placeholder="Pl. 45.5" />
+
+            <Label Text="Fizetett összeg (HUF):" FontSize="16"/>
+            <Entry Text="{Binding PriceHufInput}" Keyboard="Numeric" Placeholder="Pl. 28500" />
+
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Switch IsToggled="{Binding IsFullTank}" />
+                <Label Text="Tele tankoltam az autót" VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+
+            <Button Text="Tankolás Mentése"
+                    Command="{Binding SaveRefuelingCommand}"
+                    BackgroundColor="DarkOrange"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="50"
+                    Margin="0,20,0,0"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

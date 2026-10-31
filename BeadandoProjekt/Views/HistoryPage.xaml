@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:BeadandoProjekt.ViewModels"
+             xmlns:models="clr-namespace:BeadandoProjekt.Models"
+             x:Class="BeadandoProjekt.Views.HistoryPage"
+             Title="Előzmények">
+
+    <ContentPage.BindingContext>
+        <viewmodels:HistoryViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid Padding="10">
+        <CollectionView ItemsSource="{Binding Refuelings}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Refueling">
+                    <SwipeView>
+                        <!-- Jobbról behúzható törlés gomb -->
+                        <SwipeView.RightItems>
+                            <SwipeItem Text="Törlés" 
+                               BackgroundColor="Firebrick" 
+                               Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:HistoryViewModel}}, Path=DeleteRefuelingCommand}" 
+                               CommandParameter="{Binding .}" />
+                        </SwipeView.RightItems>
+
+                        <!-- Meglévő kártya design -->
+                        <Frame Margin="5,5,5,5" Padding="15" BackgroundColor="#2C2C2C" BorderColor="Transparent" CornerRadius="10">
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}" FontAttributes="Bold" FontSize="18" TextColor="White"/>
+                                <Label Text="{Binding Liters, StringFormat='Mennyiség: {0} liter'}" TextColor="LightGray" />
+                                <Label Text="{Binding PriceHuf, StringFormat='Ár: {0} Ft'}" TextColor="LightGray"/>
+                                <Label Text="{Binding Odometer, StringFormat='Km óra: {0} km'}" TextColor="LightGray"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
