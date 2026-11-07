@@ -1,41 +1,42 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:viewmodels="clr-namespace:BeadandoProjekt.ViewModels" 
+             xmlns:viewmodels="clr-namespace:BeadandoProjekt.ViewModels"
+             xmlns:mapsui="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui"
              x:Class="BeadandoProjekt.Views.TripPage"
-             Title="GPS Követés">
+             Title="Utazás">
 
     <ContentPage.BindingContext>
         <viewmodels:TripViewModel />
     </ContentPage.BindingContext>
 
-    <VerticalStackLayout Padding="30" Spacing="30" VerticalOptions="Center">
+    <Grid RowDefinitions="*, Auto">
+        <!-- Az új OpenStreetMap térkép -->
+        <mapsui:MapView x:Name="RouteMap" Grid.Row="0" />
 
-        <Label Text="Utazás Követése" FontSize="26" FontAttributes="Bold" HorizontalOptions="Center" />
+        <!-- MŰSZERFAL (A képernyő aljára rögzítve) -->
+        <VerticalStackLayout Grid.Row="1" Padding="20" Spacing="15" BackgroundColor="#1E1E1E">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
+                <Frame Grid.Column="0" BackgroundColor="#2C2C2C" CornerRadius="10" Padding="15" BorderColor="Transparent">
+                    <VerticalStackLayout>
+                        <Label Text="Sebesség" TextColor="Gray" HorizontalOptions="Center"/>
+                        <Label Text="{Binding CurrentSpeed, StringFormat='{0} km/h'}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Frame>
 
-        <!-- Sebesség és Távolság kártyák -->
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
-            <Frame Grid.Column="0" BackgroundColor="#2C2C2C" CornerRadius="15" Padding="20">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Sebesség" TextColor="Gray" HorizontalOptions="Center"/>
-                    <Label Text="{Binding CurrentSpeed, StringFormat='{0} km/h'}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
-                </VerticalStackLayout>
-            </Frame>
+                <Frame Grid.Column="1" BackgroundColor="#2C2C2C" CornerRadius="10" Padding="15" BorderColor="Transparent">
+                    <VerticalStackLayout>
+                        <Label Text="Megtett út" TextColor="Gray" HorizontalOptions="Center"/>
+                        <Label Text="{Binding Distance, StringFormat='{0:F2} km'}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Frame>
+            </Grid>
 
-            <Frame Grid.Column="1" BackgroundColor="#2C2C2C" CornerRadius="15" Padding="20">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Megtett út" TextColor="Gray" HorizontalOptions="Center"/>
-                    <Label Text="{Binding Distance, StringFormat='{0:F2} km'}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center"/>
-                </VerticalStackLayout>
-            </Frame>
-        </Grid>
-
-        <!-- Indító / Leállító Gomb -->
-        <Button Text="{Binding ButtonText}"
-                Command="{Binding ToggleTripCommand}"
-                FontSize="18" FontAttributes="Bold"
-                BackgroundColor="{Binding ButtonColor}" TextColor="White"
-                CornerRadius="25" HeightRequest="60" Margin="0,20,0,0" />
-
-    </VerticalStackLayout>
+            <Button Text="{Binding ButtonText}"
+                    Command="{Binding ToggleTripCommand}"
+                    FontSize="18" FontAttributes="Bold"
+                    BackgroundColor="{Binding ButtonColor}" TextColor="White"
+                    CornerRadius="25" HeightRequest="60" />
+        </VerticalStackLayout>
+    </Grid>
 </ContentPage>

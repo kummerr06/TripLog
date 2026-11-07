@@ -93,7 +93,7 @@ namespace BeadandoProjekt.ViewModels
 
         private async Task TrackGpsAsync(CancellationToken cancellationToken)
         {
-            var request = new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(3));
+            var request = new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(2));
 
             while (!cancellationToken.IsCancellationRequested)
             {
@@ -113,7 +113,7 @@ namespace BeadandoProjekt.ViewModels
                         if (_lastLocation != null)
                         {
                             double delta = _lastLocation.CalculateDistance(location, DistanceUnits.Kilometers);
-                            if (delta > 0.005) // Csak ha legalább 5 métert mozdult
+                            if (delta > 0.002) // Csak ha legalább 2 métert mozdult
                             {
                                 Distance += delta;
                                 _lastLocation = location;
@@ -143,7 +143,7 @@ namespace BeadandoProjekt.ViewModels
                     // Átugorjuk az esetleges átmeneti GPS hibákat
                 }
 
-                await Task.Delay(3000, cancellationToken);
+                await Task.Delay(2000, cancellationToken);
             }
         }
     }
