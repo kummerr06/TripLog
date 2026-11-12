@@ -64,5 +64,29 @@ namespace BeadandoProjekt.ViewModels
                 Trips.Remove(trip);
             }
         }
+        [RelayCommand]
+        public async Task SaveNoteAsync(Trip selectedTrip)
+        {
+            if (selectedTrip != null)
+            {
+                // A DatabaseService Update vagy InsertOrReplace metódusa elmenti az új megjegyzést
+                await _databaseService.SaveTripAsync(selectedTrip);
+                await Shell.Current.DisplayAlert("Siker", "A megjegyzés sikeresen elmentve!", "OK");
+            }
+        }
+        [RelayCommand]
+        public async Task OpenTripDetailsAsync(Trip selectedTrip)
+        {
+            if (selectedTrip == null) return;
+
+            if (Application.Current?.MainPage != null)
+            {
+                // Létrehozzuk a felugró oldalt, és átadjuk neki az adatokat
+                var detailsPage = new Views.TripDetailsPage(selectedTrip, _databaseService);
+
+                // PushModalAsync: felugró ablakként (modálisan) nyitja meg
+                await Application.Current.MainPage.Navigation.PushModalAsync(detailsPage);
+            }
+        }
     }
 }

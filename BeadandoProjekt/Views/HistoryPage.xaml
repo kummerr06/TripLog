@@ -28,9 +28,18 @@
                             </SwipeView.RightItems>
 
                             <Frame Margin="0,5" Padding="15" BackgroundColor="#2C2C2C" BorderColor="Transparent" CornerRadius="10">
+                                <!-- Új rész: Kattintásfigyelő a modális ablak megnyitásához -->
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:HistoryViewModel}}, Path=OpenTripDetailsCommand}" 
+                                        CommandParameter="{Binding .}" />
+                                </Frame.GestureRecognizers>
+
                                 <VerticalStackLayout Spacing="5">
                                     <Label Text="{Binding StartTime, StringFormat='Kezdés: {0:yyyy. MM. dd. HH:mm}'}" FontAttributes="Bold" FontSize="16" TextColor="White"/>
                                     <Label Text="{Binding TotalDistanceKm, StringFormat='Megtett út: {0:F2} km'}" TextColor="LightGray" />
+                                    <!-- Megjegyzés előnézete a kártyán -->
+                                    <Label Text="{Binding Note}" TextColor="Gray" FontAttributes="Italic" MaxLines="1" LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
                             </Frame>
                         </SwipeView>

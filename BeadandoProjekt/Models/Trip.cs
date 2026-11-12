@@ -14,5 +14,9 @@ namespace BeadandoProjekt.Models
         public DateTime StartTime { get; set; }
         public DateTime? EndTime { get; set; }
         public double TotalDistanceKm { get; set; }
+        public string? Note { get; set; }
+        public double MaxSpeedKmh { get; set; }
+        public double AverageSpeedKmh { get; set; }
+        public string? ImagePath { get; set; }
     }
 }

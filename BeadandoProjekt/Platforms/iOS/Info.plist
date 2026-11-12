@@ -28,5 +28,16 @@
 	</array>
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
+	<!-- GPS engedély indoklása -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Az útvonalad rögzítéséhez és a sebességed méréséhez szükség van a helyzetedre.</string>
+
+	<!-- Kamera engedély indoklása -->
+	<key>NSCameraUsageDescription</key>
+	<string>Utazásaidhoz saját fényképeket csatolhatsz a kamerával.</string>
+
+	<!-- Galéria (Fotókönyvtár) engedély indoklása -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Utazásaidhoz képeket választhatsz a galériádból.</string>
 </dict>
 </plist>

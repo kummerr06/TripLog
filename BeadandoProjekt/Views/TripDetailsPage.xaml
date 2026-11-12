@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BeadandoProjekt.Views.TripDetailsPage"
+             Title="Utazás Részletei"
+             BackgroundColor="#1E1E1E">
+
+    <VerticalStackLayout Padding="25" Spacing="15">
+        <Label Text="Utazás Szerkesztése" FontSize="22" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" Margin="0,0,0,10"/>
+
+        <Frame BackgroundColor="#2C2C2C" BorderColor="Transparent" CornerRadius="10" Padding="15">
+            <VerticalStackLayout Spacing="5">
+                <Label Text="{Binding StartTime, StringFormat='Dátum: {0:yyyy. MM. dd. HH:mm}'}" FontSize="16" TextColor="White"/>
+                <Label Text="{Binding TotalDistanceKm, StringFormat='Megtett táv: {0:F2} km'}" FontSize="16" TextColor="White"/>
+
+                <!-- Új sebesség adatok -->
+                <Label Text="{Binding MaxSpeedKmh, StringFormat='Max. sebesség: {0:F1} km/h'}" FontSize="16" TextColor="White"/>
+                <Label Text="{Binding AverageSpeedKmh, StringFormat='Átlagsebesség: {0:F1} km/h'}" FontSize="16" TextColor="White"/>
+            </VerticalStackLayout>
+        </Frame>
+        <!-- A meglévő Frame (kártya) alá, de a Megjegyzés fölé tedd ezt: -->
+        <Image Source="{Binding ImagePath}" 
+        HeightRequest="200" 
+        Aspect="AspectFill" 
+        Margin="0,10,0,0" />
+        <Label Text="Megjegyzés:" FontSize="16" FontAttributes="Bold" TextColor="LightGray" Margin="0,10,0,0"/>
+
+        <Editor Text="{Binding Note}" 
+                Placeholder="Írd ide a megjegyzéseidet az útról..." 
+                HeightRequest="150" 
+                BackgroundColor="#2C2C2C" 
+                TextColor="White"
+                PlaceholderColor="Gray"/>
+
+        <Button Text="Mentés és Bezárás" 
+                BackgroundColor="ForestGreen" 
+                TextColor="White" 
+                FontAttributes="Bold"
+                Clicked="OnSaveClicked" 
+                Margin="0,20,0,0"
+                CornerRadius="8"/>
+
+        <Button Text="Mégse" 
+                BackgroundColor="Firebrick" 
+                TextColor="White" 
+                Clicked="OnCancelClicked" 
+                Margin="0,5,0,0"
+                CornerRadius="8"/>
+    </VerticalStackLayout>
+</ContentPage>
