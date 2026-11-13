@@ -1,79 +1,108 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:viewmodels="clr-namespace:BeadandoProjekt.ViewModels"
-             xmlns:models="clr-namespace:BeadandoProjekt.Models"
              x:Class="BeadandoProjekt.Views.HistoryPage"
-             Title="Előzmények">
+             Title="Előzmények"
+             BackgroundColor="#1E1E1E">
 
-    <ContentPage.BindingContext>
-        <viewmodels:HistoryViewModel />
-    </ContentPage.BindingContext>
+    <ContentPage.Resources>
+        <Style TargetType="Button" x:Key="ChipStyle">
+            <Setter Property="BackgroundColor" Value="#3A3A3A" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="HeightRequest" Value="35" />
+            <Setter Property="Padding" Value="15,0" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+    </ContentPage.Resources>
 
-    <ScrollView Padding="15">
-        <VerticalStackLayout Spacing="20">
+    <Grid RowDefinitions="Auto, *">
 
-            <!-- UTAZÁSOK SZEKCIÓ -->
-            <Label Text="Korábbi Utazások" FontSize="20" FontAttributes="Bold" TextColor="Black" />
+        <!-- NÉZETVÁLTÓ KAPCSOLÓ -->
+        <Frame Grid.Row="0" BackgroundColor="#2C2C2C" CornerRadius="20" Padding="3" Margin="10,10,10,0" BorderColor="Transparent">
+            <Grid ColumnDefinitions="*, *">
+                <Button x:Name="BtnTripsTab" Text="Utazások" BackgroundColor="DodgerBlue" TextColor="White" CornerRadius="18" HeightRequest="40" Clicked="OnTripsTabClicked" />
+                <Button x:Name="BtnRefuelsTab" Text="Tankolások" BackgroundColor="Transparent" TextColor="LightGray" CornerRadius="18" HeightRequest="40" Grid.Column="1" Clicked="OnRefuelsTabClicked" />
+            </Grid>
+        </Frame>
 
-            <CollectionView ItemsSource="{Binding Trips}" SelectionMode="None">
+        <!-- UTAZÁSOK NÉZET -->
+        <Grid Grid.Row="1" RowDefinitions="Auto, Auto, *" x:Name="TripsContainer">
+            <ScrollView Grid.Row="0" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="10,10,10,5">
+                <HorizontalStackLayout Spacing="10">
+                    <Button x:Name="BtnFilterAll" Text="Minden" Clicked="OnFilterAllClicked" Style="{StaticResource ChipStyle}" BackgroundColor="DodgerBlue" />
+                    <Button x:Name="BtnFilterWeek" Text="Ezen a héten" Clicked="OnFilterThisWeekClicked" Style="{StaticResource ChipStyle}" />
+                    <Button x:Name="BtnFilterLong" Text="10 km felett" Clicked="OnFilterLongTripsClicked" Style="{StaticResource ChipStyle}" />
+                    <Button x:Name="BtnFilterPhoto" Text="Fényképesek" Clicked="OnFilterWithPhotoClicked" Style="{StaticResource ChipStyle}" />
+
+                    <!-- A részletes szűrő gombjának nem adunk x:Name-t, mert az egy zöld felugró ablakot nyit, nem chipként viselkedik -->
+                    <Button Text="Részletes ⚙️" Clicked="OnDetailedFilterClicked" Style="{StaticResource ChipStyle}" BackgroundColor="#4CAF50"/>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Frame Grid.Row="1" BackgroundColor="#2C2C2C" CornerRadius="8" Padding="15,10" Margin="10,5,10,10" BorderColor="Transparent">
+                <Grid ColumnDefinitions="*, *">
+                    <Label Grid.Column="0" Text="{Binding FilteredCount, StringFormat='Szűrt utak: {0} db'}" TextColor="LightGray" FontAttributes="Bold" />
+                    <Label Grid.Column="1" Text="{Binding FilteredDistance, StringFormat='Összesen: {0:F1} km'}" TextColor="DodgerBlue" FontAttributes="Bold" HorizontalTextAlignment="End"/>
+                </Grid>
+            </Frame>
+
+            <!-- AZ ÖSSZEFÉSÜLT LISTA RÉSZ A KATTINTÁSÉRZÉKELŐVEL -->
+            <CollectionView Grid.Row="2" x:Name="TripsListView" SelectionMode="None" Margin="10,0">
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Trip">
+                    <DataTemplate>
+                        <!-- EZT ADJUK HOZZÁ: SwipeView csomagolás -->
                         <SwipeView>
                             <SwipeView.RightItems>
-                                <SwipeItem Text="Törlés" 
-                                           BackgroundColor="Firebrick" 
-                                           Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:HistoryViewModel}}, Path=DeleteTripCommand}" 
-                                           CommandParameter="{Binding .}" />
+                                <SwipeItems>
+                                    <SwipeItem Text="Törlés" BackgroundColor="Red" Invoked="OnDeleteTripInvoked" CommandParameter="{Binding .}" />
+                                </SwipeItems>
                             </SwipeView.RightItems>
 
-                            <Frame Margin="0,5" Padding="15" BackgroundColor="#2C2C2C" BorderColor="Transparent" CornerRadius="10">
-                                <!-- Új rész: Kattintásfigyelő a modális ablak megnyitásához -->
+                            <!-- Itt marad az eddigi Frame -->
+                            <Frame BackgroundColor="#2C2C2C" CornerRadius="10" Padding="15" Margin="0,0,0,10" BorderColor="Transparent">
                                 <Frame.GestureRecognizers>
-                                    <TapGestureRecognizer 
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:HistoryViewModel}}, Path=OpenTripDetailsCommand}" 
-                                        CommandParameter="{Binding .}" />
+                                    <TapGestureRecognizer Tapped="OnTripTapped" CommandParameter="{Binding .}" />
                                 </Frame.GestureRecognizers>
-
-                                <VerticalStackLayout Spacing="5">
-                                    <Label Text="{Binding StartTime, StringFormat='Kezdés: {0:yyyy. MM. dd. HH:mm}'}" FontAttributes="Bold" FontSize="16" TextColor="White"/>
-                                    <Label Text="{Binding TotalDistanceKm, StringFormat='Megtett út: {0:F2} km'}" TextColor="LightGray" />
-                                    <!-- Megjegyzés előnézete a kártyán -->
-                                    <Label Text="{Binding Note}" TextColor="Gray" FontAttributes="Italic" MaxLines="1" LineBreakMode="TailTruncation" />
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding StartTime, StringFormat='{0:yyyy. MM. dd. HH:mm}'}" TextColor="White" FontAttributes="Bold"/>
+                                    <Label Text="{Binding TotalDistanceKm, StringFormat='Táv: {0:F2} km'}" TextColor="LightGray"/>
                                 </VerticalStackLayout>
                             </Frame>
                         </SwipeView>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+        </Grid>
 
-            <!-- TANKOLÁSOK SZEKCIÓ -->
-            <Label Text="Tankolások" FontSize="20" FontAttributes="Bold" TextColor="Black" Margin="0,10,0,0" />
-
-            <CollectionView ItemsSource="{Binding Refuelings}" SelectionMode="None">
+        <!-- TANKOLÁSOK NÉZET -->
+        <Grid Grid.Row="1" x:Name="RefuelsContainer" IsVisible="False" Margin="10,10,10,0">
+            <CollectionView x:Name="RefuelsListView" SelectionMode="None">
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Refueling">
+                    <DataTemplate>
+                        <!-- EZT ADJUK HOZZÁ: SwipeView csomagolás -->
                         <SwipeView>
                             <SwipeView.RightItems>
-                                <SwipeItem Text="Törlés" 
-                                           BackgroundColor="Firebrick" 
-                                           Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:HistoryViewModel}}, Path=DeleteRefuelingCommand}" 
-                                           CommandParameter="{Binding .}" />
+                                <SwipeItems>
+                                    <SwipeItem Text="Törlés" BackgroundColor="Red" Invoked="OnDeleteRefuelInvoked" CommandParameter="{Binding .}" />
+                                </SwipeItems>
                             </SwipeView.RightItems>
 
-                            <Frame Margin="0,5" Padding="15" BackgroundColor="#2C2C2C" BorderColor="Transparent" CornerRadius="10">
+                            <!-- Itt marad az eddigi Frame -->
+                            <Frame BackgroundColor="#2C2C2C" CornerRadius="10" Padding="15" Margin="0,0,0,10" BorderColor="Transparent">
                                 <VerticalStackLayout Spacing="5">
-                                    <Label Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}" FontAttributes="Bold" FontSize="16" TextColor="White"/>
-                                    <Label Text="{Binding Liters, StringFormat='Mennyiség: {0} liter'}" TextColor="LightGray" />
-                                    <Label Text="{Binding PriceHuf, StringFormat='Ár: {0} Ft'}" TextColor="LightGray"/>
-                                    <Label Text="{Binding Odometer, StringFormat='Km óra: {0} km'}" TextColor="LightGray"/>
+                                    <Label Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}" TextColor="White" FontAttributes="Bold"/>
+                                    <Grid ColumnDefinitions="*, *">
+                                        <Label Grid.Column="0" Text="{Binding Liters, StringFormat='{0:F2} liter'}" TextColor="LightGray"/>
+                                        <Label Grid.Column="1" Text="{Binding PriceHuf, StringFormat='{0:N0} Ft'}" TextColor="DodgerBlue" HorizontalTextAlignment="End"/>
+                                    </Grid>
                                 </VerticalStackLayout>
                             </Frame>
                         </SwipeView>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+        </Grid>
 
-        </VerticalStackLayout>
-    </ScrollView>
+    </Grid>
 </ContentPage>

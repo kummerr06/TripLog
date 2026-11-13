@@ -78,5 +78,14 @@ namespace BeadandoProjekt.Services
             await Init();
             return await _db!.DeleteAsync(refuel);
         }
+        public async Task<List<TripPoint>> GetTripPointsAsync(int tripId)
+        {
+            await Init();
+            // Lekérjük az összes pontot, ami ehhez az utazáshoz tartozik, időrendben
+            return await _db!.Table<TripPoint>()
+                             .Where(p => p.TripId == tripId)
+                             .OrderBy(p => p.Timestamp)
+                             .ToListAsync();
+        }
     }
 }

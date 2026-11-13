@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BeadandoProjekt.Views.FullScreenImagePage"
+             BackgroundColor="Black">
+
+    <Grid>
+        <!-- A kép eredeti arányaival (AspectFit) kitölti a képernyőt -->
+        <Image x:Name="FullImage" Aspect="AspectFit" />
+
+        <!-- Bezárás gomb a jobb felső sarokban (félig átlátszó fekete háttérrel) -->
+        <Button Text="Bezárás" 
+                HorizontalOptions="End" 
+                VerticalOptions="Start" 
+                Margin="20,40,20,20"
+                BackgroundColor="#AA000000"
+                TextColor="White"
+                CornerRadius="20"
+                Clicked="OnCloseClicked" />
+    </Grid>
+
+</ContentPage>
