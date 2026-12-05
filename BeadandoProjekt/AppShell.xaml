@@ -4,16 +4,23 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:BeadandoProjekt.Views"
-    Shell.FlyoutBehavior="Disabled">
+    Shell.FlyoutBehavior="Disabled"
+    Shell.BackgroundColor="#1E1E1E"
+    Shell.ForegroundColor="White"
+    Shell.TitleColor="White"
+    Shell.TabBarBackgroundColor="#252525"
+    Shell.TabBarForegroundColor="DodgerBlue"
+    Shell.TabBarTitleColor="DodgerBlue"
+    Shell.TabBarUnselectedColor="#9E9E9E">
 
     <TabBar>
-        <Tab Title="Utazás" Icon="dotnet_bot.png">
+        <Tab Title="Utazás" Icon="tab_trip.png">
             <ShellContent ContentTemplate="{DataTemplate views:TripPage}" />
         </Tab>
-        <Tab Title="Tankolás" Icon="dotnet_bot.png">
+        <Tab Title="Tankolás" Icon="tab_refuel.png">
             <ShellContent ContentTemplate="{DataTemplate views:RefuelPage}" />
         </Tab>
-        <Tab Title="Előzmények" Icon="dotnet_bot.png">
+        <Tab Title="Előzmények" Icon="tab_history.png">
             <ShellContent ContentTemplate="{DataTemplate views:HistoryPage}" />
         </Tab>
     </TabBar>
