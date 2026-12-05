@@ -15,6 +15,8 @@ namespace BeadandoProjekt.Models
         public int Odometer { get; set; }
         public double Liters { get; set; }
         public double PriceHuf { get; set; }
-        public bool IsFullTank { get; set; }
+        public string? ReceiptImagePath { get; set; }
+        [Ignore]
+        public bool HasReceipt => !string.IsNullOrEmpty(ReceiptImagePath);
     }
 }

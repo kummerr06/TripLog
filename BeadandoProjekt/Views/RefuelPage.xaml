@@ -26,11 +26,6 @@
             <Label Text="Fizetett összeg (HUF):" FontSize="16"/>
             <Entry Text="{Binding PriceHufInput}" Keyboard="Numeric" Placeholder="Pl. 28500" />
 
-            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                <Switch IsToggled="{Binding IsFullTank}" />
-                <Label Text="Tele tankoltam az autót" VerticalOptions="Center"/>
-            </HorizontalStackLayout>
-
             <Button Text="Tankolás Mentése"
                     Command="{Binding SaveRefuelingCommand}"
                     BackgroundColor="DarkOrange"

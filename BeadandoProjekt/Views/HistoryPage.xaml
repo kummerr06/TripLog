@@ -51,7 +51,6 @@
             <CollectionView Grid.Row="2" x:Name="TripsListView" SelectionMode="None" Margin="10,0">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <!-- EZT ADJUK HOZZÁ: SwipeView csomagolás -->
                         <SwipeView>
                             <SwipeView.RightItems>
                                 <SwipeItems>
@@ -59,7 +58,6 @@
                                 </SwipeItems>
                             </SwipeView.RightItems>
 
-                            <!-- Itt marad az eddigi Frame -->
                             <Frame BackgroundColor="#2C2C2C" CornerRadius="10" Padding="15" Margin="0,0,0,10" BorderColor="Transparent">
                                 <Frame.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnTripTapped" CommandParameter="{Binding .}" />
@@ -76,22 +74,69 @@
         </Grid>
 
         <!-- TANKOLÁSOK NÉZET -->
-        <Grid Grid.Row="1" x:Name="RefuelsContainer" IsVisible="False" Margin="10,10,10,0">
-            <CollectionView x:Name="RefuelsListView" SelectionMode="None">
+        <Grid Grid.Row="1" x:Name="RefuelsContainer" IsVisible="False" RowDefinitions="42, *" RowSpacing="10" Margin="10,10,10,0">
+
+            <!-- Kompakt 1 soros Év + Hónap szűrő és Pop-up összesítő gomb -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, *, Auto" ColumnSpacing="8">
+                <Border BackgroundColor="#2C2C2C" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,0">
+                    <Picker x:Name="RefuelYearPicker"
+                            Title="Év"
+                            TextColor="White"
+                            TitleColor="Gray"
+                            VerticalOptions="Center"
+                            SelectedIndexChanged="OnRefuelFilterChanged" />
+                </Border>
+
+                <Border Grid.Column="1" BackgroundColor="#2C2C2C" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,0">
+                    <Picker x:Name="RefuelMonthPicker"
+                            Title="Hónap"
+                            TextColor="White"
+                            TitleColor="Gray"
+                            VerticalOptions="Center"
+                            SelectedIndexChanged="OnRefuelFilterChanged" />
+                </Border>
+
+                <Button Grid.Column="2"
+                        Text="📊 Összesítő"
+                        BackgroundColor="DodgerBlue"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        FontSize="13"
+                        CornerRadius="10"
+                        Padding="14,0"
+                        Clicked="OnOpenRefuelStatsClicked" />
+            </Grid>
+
+            <!-- Tankolások listája -->
+            <CollectionView Grid.Row="1" x:Name="RefuelsListView" SelectionMode="None">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <!-- EZT ADJUK HOZZÁ: SwipeView csomagolás -->
                         <SwipeView>
                             <SwipeView.RightItems>
                                 <SwipeItems>
-                                    <SwipeItem Text="Törlés" BackgroundColor="Red" Invoked="OnDeleteRefuelInvoked" CommandParameter="{Binding .}" />
+                                    <SwipeItem Text="Nyugta 🧾" 
+                                               BackgroundColor="BurlyWood" 
+                                               Invoked="OnReceiptSwipeInvoked" 
+                                               CommandParameter="{Binding .}" />
+
+                                    <SwipeItem Text="Törlés" 
+                                               BackgroundColor="Red" 
+                                               Invoked="OnDeleteRefuelInvoked" 
+                                               CommandParameter="{Binding .}"/>
                                 </SwipeItems>
                             </SwipeView.RightItems>
 
-                            <!-- Itt marad az eddigi Frame -->
                             <Frame BackgroundColor="#2C2C2C" CornerRadius="10" Padding="15" Margin="0,0,0,10" BorderColor="Transparent">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnRefuelTapped" CommandParameter="{Binding .}" />
+                                </Frame.GestureRecognizers>
+
                                 <VerticalStackLayout Spacing="5">
-                                    <Label Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}" TextColor="White" FontAttributes="Bold"/>
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <Label Grid.Column="0" Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}" TextColor="White" FontAttributes="Bold"/>
+                                        <Label Grid.Column="1" Text="🧾 Nyugta csatolva" IsVisible="{Binding HasReceipt}" TextColor="#4CAF50" FontSize="12" />
+                                    </Grid>
+
                                     <Grid ColumnDefinitions="*, *">
                                         <Label Grid.Column="0" Text="{Binding Liters, StringFormat='{0:F2} liter'}" TextColor="LightGray"/>
                                         <Label Grid.Column="1" Text="{Binding PriceHuf, StringFormat='{0:N0} Ft'}" TextColor="DodgerBlue" HorizontalTextAlignment="End"/>

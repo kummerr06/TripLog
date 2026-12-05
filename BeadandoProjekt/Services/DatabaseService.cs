@@ -87,5 +87,6 @@ namespace BeadandoProjekt.Services
                              .OrderBy(p => p.Timestamp)
                              .ToListAsync();
         }
+        public Task<int> UpdateRefuelingAsync(Refueling item) => _db.UpdateAsync(item);
     }
 }

@@ -26,9 +26,6 @@ namespace BeadandoProjekt.ViewModels
         [ObservableProperty]
         private string priceHufInput;
 
-        [ObservableProperty]
-        private bool isFullTank;
-
         [RelayCommand]
         public async Task SaveRefuelingAsync()
         {
@@ -54,8 +51,7 @@ namespace BeadandoProjekt.ViewModels
                 Date = this.Date,
                 Odometer = odometer,
                 Liters = liters,
-                PriceHuf = priceHuf,
-                IsFullTank = this.IsFullTank
+                PriceHuf = priceHuf
             };
 
             // 4. Mentés az adatbázisba
@@ -65,7 +61,6 @@ namespace BeadandoProjekt.ViewModels
             OdometerInput = string.Empty;
             LitersInput = string.Empty;
             PriceHufInput = string.Empty;
-            IsFullTank = false;
             Date = DateTime.Today;
 
             await Shell.Current.DisplayAlert("Siker", "A tankolás adatait sikeresen rögzítettük!", "OK");

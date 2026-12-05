@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BeadandoProjekt.Views.RefuelStatsPopupPage"
+             BackgroundColor="#CC000000"
+             Shell.NavBarIsVisible="False">
+
+    <Grid Padding="18" VerticalOptions="Center">
+        <Border BackgroundColor="#1F1F1F"
+                Stroke="#3A3A3A"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 18"
+                Padding="18"
+                MaximumHeightRequest="660">
+
+            <ScrollView>
+                <VerticalStackLayout Spacing="14">
+
+                    <!-- Fejléc + Bezárás gomb -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Tankolási összesítő"
+                                   TextColor="White"
+                                   FontSize="20"
+                                   FontAttributes="Bold" />
+                            <Label x:Name="LblPeriodSubtitle"
+                                   Text="2026 – Egész év"
+                                   TextColor="DodgerBlue"
+                                   FontSize="13"
+                                   FontAttributes="Bold" />
+                        </VerticalStackLayout>
+
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                BackgroundColor="#333333"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                WidthRequest="38"
+                                HeightRequest="38"
+                                CornerRadius="19"
+                                Padding="0"
+                                Clicked="OnCloseClicked" />
+                    </Grid>
+
+                    <!-- Év és Hónap választó közvetlenül a Pop-up-on belül -->
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                        <Border BackgroundColor="#2C2C2C" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,2">
+                            <Picker x:Name="PopupYearPicker"
+                                    Title="Év"
+                                    TextColor="White"
+                                    TitleColor="Gray"
+                                    SelectedIndexChanged="OnPopupFilterChanged" />
+                        </Border>
+
+                        <Border Grid.Column="1" BackgroundColor="#2C2C2C" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,2">
+                            <Picker x:Name="PopupMonthPicker"
+                                    Title="Időszak"
+                                    TextColor="White"
+                                    TitleColor="Gray"
+                                    SelectedIndexChanged="OnPopupFilterChanged" />
+                        </Border>
+                    </Grid>
+
+                    <!-- 4 fő mutató (2x2 kártyarács) -->
+                    <Grid RowDefinitions="Auto, Auto" ColumnDefinitions="*, *" RowSpacing="10" ColumnSpacing="10">
+                        <!-- 1. Összes liter -->
+                        <Border Grid.Row="0" Grid.Column="0" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="⛽ Tankolt mennyiség" TextColor="LightGray" FontSize="12" />
+                                <Label x:Name="LblTotalLiters" Text="0,00 l" TextColor="White" FontSize="18" FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- 2. Összes fizetett összeg -->
+                        <Border Grid.Row="0" Grid.Column="1" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="💳 Összes kiadás" TextColor="LightGray" FontSize="12" />
+                                <Label x:Name="LblTotalSpent" Text="0 Ft" TextColor="DodgerBlue" FontSize="18" FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- 3. Átlagos literár -->
+                        <Border Grid.Row="1" Grid.Column="0" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="🏷️ Átlagos literár" TextColor="LightGray" FontSize="12" />
+                                <Label x:Name="LblAvgPrice" Text="0,0 Ft/l" TextColor="#4CAF50" FontSize="18" FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- 4. Megtett távolság -->
+                        <Border Grid.Row="1" Grid.Column="1" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="🛣️ Megtett út" TextColor="LightGray" FontSize="12" />
+                                <Label x:Name="LblTotalKm" Text="0,0 km" TextColor="#FFB74D" FontSize="18" FontAttributes="Bold" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Plusz statisztikák blokk -->
+                    <Border BackgroundColor="#262626" Stroke="#353535" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Részletes mutatók" TextColor="White" FontAttributes="Bold" FontSize="14" />
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Számított átlagfogyasztás:" TextColor="LightGray" FontSize="13" />
+                                <Label x:Name="LblConsumption" Grid.Column="1" Text="-" TextColor="White" FontAttributes="Bold" FontSize="13" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Üzemanyagköltség / km:" TextColor="LightGray" FontSize="13" />
+                                <Label x:Name="LblCostPerKm" Grid.Column="1" Text="-" TextColor="White" FontAttributes="Bold" FontSize="13" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Tankolások száma (átlag):" TextColor="LightGray" FontSize="13" />
+                                <Label x:Name="LblRefuelCount" Grid.Column="1" Text="0 db" TextColor="White" FontAttributes="Bold" FontSize="13" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="Literár sáv (min – max):" TextColor="LightGray" FontSize="13" />
+                                <Label x:Name="LblMinMaxPrice" Grid.Column="1" Text="-" TextColor="White" FontAttributes="Bold" FontSize="13" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Havi bontás (csak Egész év választásakor jelenik meg) -->
+                    <Border x:Name="MonthlyBreakdownCard"
+                            IsVisible="False"
+                            BackgroundColor="#262626"
+                            Stroke="#353535"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="14">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="Havi költés megoszlása" TextColor="White" FontAttributes="Bold" FontSize="14" />
+                            <VerticalStackLayout x:Name="MonthlyBreakdownContainer" Spacing="8" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Alsó bezárás gomb -->
+                    <Button Text="Rendben"
+                            BackgroundColor="DodgerBlue"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="44"
+                            Clicked="OnCloseClicked" />
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+    </Grid>
+</ContentPage>
