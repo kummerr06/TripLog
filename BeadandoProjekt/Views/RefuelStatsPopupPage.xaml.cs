@@ -68,7 +68,7 @@ public partial class RefuelStatsPopupPage : ContentPage
             return;
 
         int selectedYear = _availableYears[PopupYearPicker.SelectedIndex];
-        int selectedMonth = Math.Max(0, PopupMonthPicker.SelectedIndex); // 0 = Egész év, 1..12 = Hónap
+        int selectedMonth = Math.Max(0, PopupMonthPicker.SelectedIndex);
 
         LblPeriodSubtitle.Text = selectedMonth == 0
             ? $"{selectedYear} – Egész év"
@@ -92,7 +92,6 @@ public partial class RefuelStatsPopupPage : ContentPage
         LblAvgPrice.Text = totalLiters > 0 ? $"{avgPricePerLiter:F1} Ft/l" : "-";
         LblTotalKm.Text = $"{totalKm:F1} km";
 
-        // Extra mutatók
         if (totalKm > 0 && totalLiters > 0)
         {
             double consumption = (totalLiters / totalKm) * 100.0;
@@ -132,8 +131,6 @@ public partial class RefuelStatsPopupPage : ContentPage
             LblRefuelCount.Text = "0 db";
             LblMinMaxPrice.Text = "-";
         }
-
-        // Havi bontás megjelenítése csak Egész év esetén
         BuildMonthlyBreakdown(selectedYear, selectedMonth == 0, filteredRefuels);
     }
 

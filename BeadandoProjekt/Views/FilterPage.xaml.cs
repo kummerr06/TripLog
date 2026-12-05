@@ -10,8 +10,6 @@ public partial class FilterPage : ContentPage
     {
         InitializeComponent();
         _applyFilterAction = applyFilterAction;
-
-        // Dátumok alapbeállítása az elmúlt 1 hónapra
         StartDatePicker.Date = DateTime.Now.AddMonths(-1);
         EndDatePicker.Date = DateTime.Now;
     }
@@ -19,11 +17,10 @@ public partial class FilterPage : ContentPage
     private async void OnApplyClicked(object sender, EventArgs e)
     {
         DateTime start = StartDatePicker.Date;
-        DateTime end = EndDatePicker.Date.AddDays(1).AddTicks(-1); // A nap legvége
+        DateTime end = EndDatePicker.Date.AddDays(1).AddTicks(-1);
         double minDistance = DistanceSlider.Value;
         string sortOrder = SortPicker.SelectedItem?.ToString() ?? "Legújabb elöl";
 
-        // Visszaszólunk az Elõzmények oldalnak a kész szûrési logikával
         _applyFilterAction.Invoke(trip =>
             trip.StartTime >= start &&
             trip.StartTime <= end &&

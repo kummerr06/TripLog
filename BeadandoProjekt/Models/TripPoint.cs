@@ -12,12 +12,12 @@ namespace BeadandoProjekt.Models
         [PrimaryKey, AutoIncrement]
         public int Id { get; set; }
 
-        [Indexed] // Ezzel gyorsabban tudjuk lekérdezni, melyik úthoz tartozik
+        [Indexed]
         public int TripId { get; set; }
 
         public double Latitude { get; set; }
         public double Longitude { get; set; }
-        public double Speed { get; set; } // km/h-ban fogjuk elmenteni
+        public double Speed { get; set; }
         public DateTime Timestamp { get; set; }
     }
 }

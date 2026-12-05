@@ -24,15 +24,12 @@ namespace BeadandoProjekt.ViewModels
         [RelayCommand]
         public async Task LoadHistoryAsync()
         {
-            // Tankolások betöltése
             var refData = await _databaseService.GetRefuelingsAsync();
             Refuelings.Clear();
             foreach (var item in refData)
             {
                 Refuelings.Add(item);
             }
-
-            // Utazások betöltése
             var tripData = await _databaseService.GetTripsAsync();
             Trips.Clear();
             foreach (var item in tripData)
@@ -69,7 +66,6 @@ namespace BeadandoProjekt.ViewModels
         {
             if (selectedTrip != null)
             {
-                // A DatabaseService Update vagy InsertOrReplace metódusa elmenti az új megjegyzést
                 await _databaseService.SaveTripAsync(selectedTrip);
                 await Shell.Current.DisplayAlert("Siker", "A megjegyzés sikeresen elmentve!", "OK");
             }
@@ -81,10 +77,7 @@ namespace BeadandoProjekt.ViewModels
 
             if (Application.Current?.MainPage != null)
             {
-                // Létrehozzuk a felugró oldalt, és átadjuk neki az adatokat
                 var detailsPage = new Views.TripDetailsPage(selectedTrip, _databaseService);
-
-                // PushModalAsync: felugró ablakként (modálisan) nyitja meg
                 await Application.Current.MainPage.Navigation.PushModalAsync(detailsPage);
             }
         }

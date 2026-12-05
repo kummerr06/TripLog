@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BeadandoProjekt.Views.TripFilterPopupPage"
+             BackgroundColor="#CC000000"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <Style TargetType="Button" x:Key="DatePresetStyle">
+            <Setter Property="BackgroundColor" Value="#2C2C2C" />
+            <Setter Property="TextColor" Value="LightGray" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="HeightRequest" Value="34" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Padding="18" VerticalOptions="Center">
+        <Border BackgroundColor="#1F1F1F"
+                Stroke="#3A3A3A"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 18"
+                Padding="18"
+                MaximumHeightRequest="680">
+
+            <ScrollView>
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Utazások szűrése"
+                                   TextColor="White"
+                                   FontSize="20"
+                                   FontAttributes="Bold" />
+                            <Label Text="Kombináld a feltételeket és a rendezést"
+                                   TextColor="Gray"
+                                   FontSize="12" />
+                        </VerticalStackLayout>
+
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                BackgroundColor="#333333"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                WidthRequest="38"
+                                HeightRequest="38"
+                                CornerRadius="19"
+                                Padding="0"
+                                Clicked="OnCloseClicked" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Időszak" TextColor="LightGray" FontSize="13" FontAttributes="Bold" />
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="8">
+                                <Button x:Name="BtnPresetAll" Text="Minden" Style="{StaticResource DatePresetStyle}" Clicked="OnPresetAllClicked" />
+                                <Button x:Name="BtnPresetToday" Text="Ma" Style="{StaticResource DatePresetStyle}" Clicked="OnPresetTodayClicked" />
+                                <Button x:Name="BtnPresetWeek" Text="Elmúlt 7 nap" Style="{StaticResource DatePresetStyle}" Clicked="OnPresetWeekClicked" />
+                                <Button x:Name="BtnPresetMonth" Text="Ebben a hónapban" Style="{StaticResource DatePresetStyle}" Clicked="OnPresetMonthClicked" />
+                                <Button x:Name="BtnPresetYear" Text="Idén" Style="{StaticResource DatePresetStyle}" Clicked="OnPresetYearClicked" />
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </VerticalStackLayout>
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                        <Border BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,6">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Ettől" TextColor="Gray" FontSize="11" />
+                                <DatePicker x:Name="StartDatePicker"
+                                            Format="yyyy. MM. dd."
+                                            TextColor="White"
+                                            DateSelected="OnCustomDateSelected" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,6">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Eddig" TextColor="Gray" FontSize="11" />
+                                <DatePicker x:Name="EndDatePicker"
+                                            Format="yyyy. MM. dd."
+                                            TextColor="White"
+                                            DateSelected="OnCustomDateSelected" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                    <Border BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="🛣️ Minimum távolság" TextColor="LightGray" FontSize="13" />
+                                <Label x:Name="LblMinDistanceValue" Grid.Column="1" Text="0 km" TextColor="DodgerBlue" FontAttributes="Bold" FontSize="13" />
+                            </Grid>
+                            <Slider x:Name="MinDistanceSlider"
+                                    Minimum="0"
+                                    Maximum="100"
+                                    Value="0"
+                                    MinimumTrackColor="DodgerBlue"
+                                    MaximumTrackColor="#444444"
+                                    ThumbColor="White"
+                                    ValueChanged="OnMinDistanceChanged" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Text="⚡ Minimum átlagsebesség" TextColor="LightGray" FontSize="13" />
+                                <Label x:Name="LblMinSpeedValue" Grid.Column="1" Text="0 km/h" TextColor="#4CAF50" FontAttributes="Bold" FontSize="13" />
+                            </Grid>
+                            <Slider x:Name="MinSpeedSlider"
+                                    Minimum="0"
+                                    Maximum="130"
+                                    Value="0"
+                                    MinimumTrackColor="#4CAF50"
+                                    MaximumTrackColor="#444444"
+                                    ThumbColor="White"
+                                    ValueChanged="OnMinSpeedChanged" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                        <Border BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,8">
+                            <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center">
+                                <Label Text="📷 Csak fotós" TextColor="White" FontSize="13" VerticalOptions="Center" />
+                                <Switch x:Name="OnlyPhotoSwitch"
+                                        Grid.Column="1"
+                                        OnColor="DodgerBlue"
+                                        ThumbColor="White"
+                                        Toggled="OnFilterControlChanged" />
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="1" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="10,2">
+                            <Picker x:Name="SortOrderPicker"
+                                    Title="Rendezés"
+                                    TextColor="White"
+                                    TitleColor="Gray"
+                                    VerticalOptions="Center"
+                                    SelectedIndexChanged="OnFilterControlChanged" />
+                        </Border>
+                    </Grid>
+                    <Border BackgroundColor="#262626" Stroke="#353535" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="12">
+                        <Grid ColumnDefinitions="*, *, *">
+                            <VerticalStackLayout HorizontalOptions="Center">
+                                <Label Text="Találat" TextColor="Gray" FontSize="11" HorizontalTextAlignment="Center" />
+                                <Label x:Name="LblPreviewCount" Text="0 db" TextColor="White" FontAttributes="Bold" FontSize="14" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                                <Label Text="Össztáv" TextColor="Gray" FontSize="11" HorizontalTextAlignment="Center" />
+                                <Label x:Name="LblPreviewDistance" Text="0,0 km" TextColor="DodgerBlue" FontAttributes="Bold" FontSize="14" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center">
+                                <Label Text="Átlagsebesség" TextColor="Gray" FontSize="11" HorizontalTextAlignment="Center" />
+                                <Label x:Name="LblPreviewAvgSpeed" Text="-" TextColor="#4CAF50" FontAttributes="Bold" FontSize="14" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                    <Grid ColumnDefinitions="*, 1.4*" ColumnSpacing="10">
+                        <Button Text="Alaphelyzet"
+                                BackgroundColor="#333333"
+                                TextColor="LightGray"
+                                FontAttributes="Bold"
+                                CornerRadius="10"
+                                HeightRequest="44"
+                                Clicked="OnResetClicked" />
+
+                        <Button Grid.Column="1"
+                                Text="Szűrés alkalmazása"
+                                BackgroundColor="DodgerBlue"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                CornerRadius="10"
+                                HeightRequest="44"
+                                Clicked="OnApplyClicked" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+    </Grid>
+</ContentPage>

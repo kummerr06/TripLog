@@ -14,8 +14,6 @@
                 <VerticalStackLayout Spacing="5">
                     <Label Text="{Binding StartTime, StringFormat='Dátum: {0:yyyy. MM. dd. HH:mm}'}" FontSize="16" TextColor="White"/>
                     <Label Text="{Binding TotalDistanceKm, StringFormat='Megtett táv: {0:F2} km'}" FontSize="16" TextColor="White"/>
-
-                    <!-- Új sebesség adatok -->
                     <Label Text="{Binding MaxSpeedKmh, StringFormat='Max. sebesség: {0:F1} km/h'}" FontSize="16" TextColor="White"/>
                     <Label Text="{Binding AverageSpeedKmh, StringFormat='Átlagsebesség: {0:F1} km/h'}" FontSize="16" TextColor="White"/>
                 </VerticalStackLayout>

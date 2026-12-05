@@ -17,26 +17,21 @@ namespace BeadandoProjekt.Services
             if (_db != null)
                 return;
 
-            // Az adatbázis fájl útvonalának lekérése a telefonon
             var databasePath = Path.Combine(FileSystem.AppDataDirectory, "TripTrackerData.db");
 
             _db = new SQLiteAsyncConnection(databasePath);
 
-            // Táblák létrehozása a Model osztályaink alapján
             await _db.CreateTableAsync<Trip>();
             await _db.CreateTableAsync<TripPoint>();
             await _db.CreateTableAsync<Refueling>();
         }
-
-        // --- UTAZÁS FUNKCIÓK ---
-
         public async Task<int> SaveTripAsync(Trip trip)
         {
             await Init();
             if (trip.Id != 0)
-                return await _db!.UpdateAsync(trip); // Frissítés
+                return await _db!.UpdateAsync(trip);
             else
-                return await _db!.InsertAsync(trip); // Új beszúrása
+                return await _db!.InsertAsync(trip);
         }
 
         public async Task<int> SaveTripPointAsync(TripPoint tripPoint)
@@ -54,9 +49,6 @@ namespace BeadandoProjekt.Services
         {
             return await _db.DeleteAsync(trip);
         }
-
-        // --- TANKOLÁS FUNKCIÓK ---
-
         public async Task<int> SaveRefuelingAsync(Refueling refuel)
         {
             await Init();
@@ -69,7 +61,6 @@ namespace BeadandoProjekt.Services
         public async Task<List<Refueling>> GetRefuelingsAsync()
         {
             await Init();
-            // Lekérjük az összes tankolást dátum szerint csökkenő sorrendben
             return await _db!.Table<Refueling>().OrderByDescending(r => r.Date).ToListAsync();
         }
 
@@ -81,7 +72,6 @@ namespace BeadandoProjekt.Services
         public async Task<List<TripPoint>> GetTripPointsAsync(int tripId)
         {
             await Init();
-            // Lekérjük az összes pontot, ami ehhez az utazáshoz tartozik, időrendben
             return await _db!.Table<TripPoint>()
                              .Where(p => p.TripId == tripId)
                              .OrderBy(p => p.Timestamp)

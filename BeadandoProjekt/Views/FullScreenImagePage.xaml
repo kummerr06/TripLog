@@ -5,10 +5,7 @@
              BackgroundColor="Black">
 
     <Grid>
-        <!-- A kép eredeti arányaival (AspectFit) kitölti a képernyőt -->
         <Image x:Name="FullImage" Aspect="AspectFit" />
-
-        <!-- Bezárás gomb a jobb felső sarokban (félig átlátszó fekete háttérrel) -->
         <Button Text="Bezárás" 
                 HorizontalOptions="End" 
                 VerticalOptions="Start" 
@@ -18,5 +15,4 @@
                 CornerRadius="20"
                 Clicked="OnCloseClicked" />
     </Grid>
-
 </ContentPage>

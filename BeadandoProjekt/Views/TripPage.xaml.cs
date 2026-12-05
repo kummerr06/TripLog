@@ -19,8 +19,6 @@ public partial class TripPage : ContentPage
     private MemoryLayer? _carLayer;
     private IStyle? _carStyle;
     private PointFeature? _carFeature;
-
-    // 60 FPS animációs és elõrejelzõ (Dead Reckoning) változók
     private IDispatcherTimer? _animTimer;
     private readonly Stopwatch _frameStopwatch = new();
 
@@ -30,7 +28,7 @@ public partial class TripPage : ContentPage
     private double _targetRotation;
     private double _currentRenderedRotation;
 
-    private const double GpsHeadingMinSpeedMps = 15.0 / 3.6; // 15 km/h (~4,17 m/s)
+    private const double GpsHeadingMinSpeedMps = 15.0 / 3.6;
     private double _currentSpeedMps;
     private double _mercatorScaleFactor = 1.0;
     private bool _isMovingByGps;
@@ -47,8 +45,6 @@ public partial class TripPage : ContentPage
             var tileLayer = OpenStreetMap.CreateTileLayer("BeadandoProjektGpsApp/1.0");
             RouteMap.Map.Layers.Add(tileLayer);
         }
-
-        // Kikapcsoljuk az alapértelmezett kék pöttyöt, mert helyette az autó ikon lesz
         RouteMap.MyLocationEnabled = false;
         SetupAnimationTimer();
     }
@@ -56,7 +52,7 @@ public partial class TripPage : ContentPage
     private void SetupAnimationTimer()
     {
         _animTimer = Dispatcher.CreateTimer();
-        _animTimer.Interval = TimeSpan.FromMilliseconds(16); // ~60 FPS
+        _animTimer.Interval = TimeSpan.FromMilliseconds(16);
         _animTimer.Tick += OnAnimationTick;
     }
 
@@ -76,8 +72,6 @@ public partial class TripPage : ContentPage
         {
             RouteMap.Map.Navigator.ZoomTo(2);
         }
-
-        // Az autó réteg kerüljön felülre, az útvonal fölé
         SetupRouteLayer();
         SetupCarLayer();
 
@@ -87,8 +81,6 @@ public partial class TripPage : ContentPage
 
         if (_carLayer != null)
             _carLayer.Features = Array.Empty<Mapsui.IFeature>();
-
-        // Iránytû indítása (15 km/h alatt ez forgatja az ikont)
         if (Compass.Default.IsSupported && !Compass.Default.IsMonitoring)
         {
             Compass.Default.ReadingChanged += OnCompassReadingChanged;
@@ -126,7 +118,6 @@ public partial class TripPage : ContentPage
 
     private void OnCompassReadingChanged(object? sender, CompassChangedEventArgs e)
     {
-        // 15 km/h felett a GPS irányát használjuk, alatta végig az iránytû forgat
         if (_useGpsHeading) return;
 
         _targetRotation = e.Reading.HeadingMagneticNorth;
@@ -141,12 +132,8 @@ public partial class TripPage : ContentPage
                 var (x, y) = Mapsui.Projections.SphericalMercator.FromLonLat(location.Longitude, location.Latitude);
                 var newPoint = new Mapsui.MPoint(x, y);
                 var now = DateTime.UtcNow;
-
-                // Szélességi körhöz igazított Mercator-lépték
                 double latRad = location.Latitude * Math.PI / 180.0;
                 _mercatorScaleFactor = 1.0 / Math.Max(0.2, Math.Cos(latRad));
-
-                // Elsõ GPS pozíció: azonnali ráugrás animáció nélkül
                 if (_isFirstLocation || _currentRenderedPoint == null || _targetGpsPoint == null)
                 {
                     _isFirstLocation = false;
@@ -180,15 +167,9 @@ public partial class TripPage : ContentPage
                 double dy = newPoint.Y - _targetGpsPoint.Y;
                 double mercatorDist = Math.Sqrt(dx * dx + dy * dy);
                 double realMeters = mercatorDist / _mercatorScaleFactor;
-
-                // Sebesség meghatározása (hardveres szenzorból vagy megtett útból)
                 double measuredSpeed = location.Speed ?? (realMeters / dtSeconds);
-
-                // Pozíció siklásához már ~4,3 km/h (1,2 m/s) felett aktív marad az elõrejelzés
                 _isMovingByGps = measuredSpeed > 1.2 || realMeters > 2.0;
                 _currentSpeedMps = _isMovingByGps ? Math.Clamp(measuredSpeed, 0, 55) : 0;
-
-                // Irányt csak 15 km/h (>= 4,17 m/s) felett vesz át a GPS
                 _useGpsHeading = measuredSpeed >= GpsHeadingMinSpeedMps;
 
                 if (_useGpsHeading)
@@ -205,8 +186,6 @@ public partial class TripPage : ContentPage
                 }
 
                 _targetGpsPoint = newPoint;
-
-                // Útvonal pont mentése
                 if (realMeters > 0.8)
                 {
                     _routeCoordinates.Add(new Coordinate(newPoint.X, newPoint.Y));
@@ -214,7 +193,6 @@ public partial class TripPage : ContentPage
             }
             catch (Exception)
             {
-                // Hibák elnyelése
             }
         });
     }
@@ -226,13 +204,10 @@ public partial class TripPage : ContentPage
 
         if (_currentRenderedPoint == null || _targetGpsPoint == null || _carFeature == null)
             return;
-
-        // 1. Folyamatos forgás csillapítással
         double rotFactor = 1.0 - Math.Exp(-14.0 * dtSeconds);
         _currentRenderedRotation = LerpAngle(_currentRenderedRotation, _targetRotation, rotFactor);
         SetCarRotation(_currentRenderedRotation);
 
-        // 2. Elõrejelzés (Dead Reckoning): a célpontot is mozgatjuk a sebességvektorral a következõ GPS-jelig
         double timeSinceLastGps = (DateTime.UtcNow - _lastGpsTime).TotalSeconds;
         if (_isMovingByGps && _currentSpeedMps > 0.5 && timeSinceLastGps < 4.5)
         {
@@ -242,8 +217,6 @@ public partial class TripPage : ContentPage
             _targetGpsPoint.X += Math.Sin(headingRad) * stepMercator;
             _targetGpsPoint.Y += Math.Cos(headingRad) * stepMercator;
         }
-
-        // 3. Lágy rásimulás a célpontra
         double distToTarget = Math.Sqrt(
             Math.Pow(_targetGpsPoint.X - _currentRenderedPoint.X, 2) +
             Math.Pow(_targetGpsPoint.Y - _currentRenderedPoint.Y, 2));
@@ -263,7 +236,6 @@ public partial class TripPage : ContentPage
         _carFeature.Point.X = _currentRenderedPoint.X;
         _carFeature.Point.Y = _currentRenderedPoint.Y;
 
-        // 4. Kék útvonal húzása folyamatosan az autó közepéig
         if (_routeCoordinates.Count >= 1 && _routeLayer != null)
         {
             var liveCoords = new List<Coordinate>(_routeCoordinates.Count + 1);
@@ -275,8 +247,6 @@ public partial class TripPage : ContentPage
                 _routeLayer.Features = new[] { new GeometryFeature(new LineString(liveCoords.ToArray())) };
             }
         }
-
-        // 5. Kamera folyamatos együttmozgása az autóval
         RouteMap.Map?.Navigator.CenterOn(_currentRenderedPoint);
 
         _carLayer?.DataHasChanged();
@@ -338,7 +308,6 @@ public partial class TripPage : ContentPage
         var assembly = typeof(TripPage).GetTypeInfo().Assembly;
         const string resourcePath = "BeadandoProjekt.Resources.MapIcons.car_icon.png";
 
-        // Biztonsági tartalék: ha a kép nincs EmbeddedResource-ra állítva, kék nyilat rajzol
         if (assembly.GetManifestResourceInfo(resourcePath) == null)
         {
             return new SymbolStyle

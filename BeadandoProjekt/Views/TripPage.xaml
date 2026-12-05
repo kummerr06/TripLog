@@ -11,10 +11,7 @@
     </ContentPage.BindingContext>
 
     <Grid RowDefinitions="*, Auto">
-        <!-- Az új OpenStreetMap térkép -->
         <mapsui:MapView x:Name="RouteMap" Grid.Row="0" />
-
-        <!-- MŰSZERFAL (A képernyő aljára rögzítve) -->
         <VerticalStackLayout Grid.Row="1" Padding="20" Spacing="15" BackgroundColor="#1E1E1E">
             <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
                 <Frame Grid.Column="0" BackgroundColor="#2C2C2C" CornerRadius="10" Padding="15" BorderColor="Transparent">

@@ -15,8 +15,6 @@
 
             <ScrollView>
                 <VerticalStackLayout Spacing="14">
-
-                    <!-- Fejléc + Bezárás gomb -->
                     <Grid ColumnDefinitions="*, Auto">
                         <VerticalStackLayout Spacing="2">
                             <Label Text="Tankolási összesítő"
@@ -41,8 +39,6 @@
                                 Padding="0"
                                 Clicked="OnCloseClicked" />
                     </Grid>
-
-                    <!-- Év és Hónap választó közvetlenül a Pop-up-on belül -->
                     <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
                         <Border BackgroundColor="#2C2C2C" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,2">
                             <Picker x:Name="PopupYearPicker"
@@ -60,34 +56,25 @@
                                     SelectedIndexChanged="OnPopupFilterChanged" />
                         </Border>
                     </Grid>
-
-                    <!-- 4 fő mutató (2x2 kártyarács) -->
                     <Grid RowDefinitions="Auto, Auto" ColumnDefinitions="*, *" RowSpacing="10" ColumnSpacing="10">
-                        <!-- 1. Összes liter -->
                         <Border Grid.Row="0" Grid.Column="0" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="⛽ Tankolt mennyiség" TextColor="LightGray" FontSize="12" />
                                 <Label x:Name="LblTotalLiters" Text="0,00 l" TextColor="White" FontSize="18" FontAttributes="Bold" />
                             </VerticalStackLayout>
                         </Border>
-
-                        <!-- 2. Összes fizetett összeg -->
                         <Border Grid.Row="0" Grid.Column="1" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="💳 Összes kiadás" TextColor="LightGray" FontSize="12" />
                                 <Label x:Name="LblTotalSpent" Text="0 Ft" TextColor="DodgerBlue" FontSize="18" FontAttributes="Bold" />
                             </VerticalStackLayout>
                         </Border>
-
-                        <!-- 3. Átlagos literár -->
                         <Border Grid.Row="1" Grid.Column="0" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="🏷️ Átlagos literár" TextColor="LightGray" FontSize="12" />
                                 <Label x:Name="LblAvgPrice" Text="0,0 Ft/l" TextColor="#4CAF50" FontSize="18" FontAttributes="Bold" />
                             </VerticalStackLayout>
                         </Border>
-
-                        <!-- 4. Megtett távolság -->
                         <Border Grid.Row="1" Grid.Column="1" BackgroundColor="#2A2A2A" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="🛣️ Megtett út" TextColor="LightGray" FontSize="12" />
@@ -95,8 +82,6 @@
                             </VerticalStackLayout>
                         </Border>
                     </Grid>
-
-                    <!-- Plusz statisztikák blokk -->
                     <Border BackgroundColor="#262626" Stroke="#353535" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="14">
                         <VerticalStackLayout Spacing="8">
                             <Label Text="Részletes mutatók" TextColor="White" FontAttributes="Bold" FontSize="14" />
@@ -122,8 +107,6 @@
                             </Grid>
                         </VerticalStackLayout>
                     </Border>
-
-                    <!-- Havi bontás (csak Egész év választásakor jelenik meg) -->
                     <Border x:Name="MonthlyBreakdownCard"
                             IsVisible="False"
                             BackgroundColor="#262626"
@@ -136,8 +119,6 @@
                             <VerticalStackLayout x:Name="MonthlyBreakdownContainer" Spacing="8" />
                         </VerticalStackLayout>
                     </Border>
-
-                    <!-- Alsó bezárás gomb -->
                     <Button Text="Rendben"
                             BackgroundColor="DodgerBlue"
                             TextColor="White"
@@ -145,7 +126,6 @@
                             CornerRadius="10"
                             HeightRequest="44"
                             Clicked="OnCloseClicked" />
-
                 </VerticalStackLayout>
             </ScrollView>
         </Border>

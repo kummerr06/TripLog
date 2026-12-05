@@ -17,16 +17,12 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto, *">
-
-        <!-- NÉZETVÁLTÓ KAPCSOLÓ -->
         <Frame Grid.Row="0" BackgroundColor="#2C2C2C" CornerRadius="20" Padding="3" Margin="10,10,10,0" BorderColor="Transparent">
             <Grid ColumnDefinitions="*, *">
                 <Button x:Name="BtnTripsTab" Text="Utazások" BackgroundColor="DodgerBlue" TextColor="White" CornerRadius="18" HeightRequest="40" Clicked="OnTripsTabClicked" />
                 <Button x:Name="BtnRefuelsTab" Text="Tankolások" BackgroundColor="Transparent" TextColor="LightGray" CornerRadius="18" HeightRequest="40" Grid.Column="1" Clicked="OnRefuelsTabClicked" />
             </Grid>
         </Frame>
-
-        <!-- UTAZÁSOK NÉZET -->
         <Grid Grid.Row="1" RowDefinitions="Auto, Auto, *" x:Name="TripsContainer">
             <ScrollView Grid.Row="0" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="10,10,10,5">
                 <HorizontalStackLayout Spacing="10">
@@ -34,9 +30,7 @@
                     <Button x:Name="BtnFilterWeek" Text="Ezen a héten" Clicked="OnFilterThisWeekClicked" Style="{StaticResource ChipStyle}" />
                     <Button x:Name="BtnFilterLong" Text="10 km felett" Clicked="OnFilterLongTripsClicked" Style="{StaticResource ChipStyle}" />
                     <Button x:Name="BtnFilterPhoto" Text="Fényképesek" Clicked="OnFilterWithPhotoClicked" Style="{StaticResource ChipStyle}" />
-
-                    <!-- A részletes szűrő gombjának nem adunk x:Name-t, mert az egy zöld felugró ablakot nyit, nem chipként viselkedik -->
-                    <Button Text="Részletes ⚙️" Clicked="OnDetailedFilterClicked" Style="{StaticResource ChipStyle}" BackgroundColor="#4CAF50"/>
+                    <Button x:Name="BtnDetailedFilter" Text="Részletes ⚙️" Clicked="OnDetailedFilterClicked" Style="{StaticResource ChipStyle}" BackgroundColor="#4CAF50"/>
                 </HorizontalStackLayout>
             </ScrollView>
 
@@ -46,8 +40,6 @@
                     <Label Grid.Column="1" Text="{Binding FilteredDistance, StringFormat='Összesen: {0:F1} km'}" TextColor="DodgerBlue" FontAttributes="Bold" HorizontalTextAlignment="End"/>
                 </Grid>
             </Frame>
-
-            <!-- AZ ÖSSZEFÉSÜLT LISTA RÉSZ A KATTINTÁSÉRZÉKELŐVEL -->
             <CollectionView Grid.Row="2" x:Name="TripsListView" SelectionMode="None" Margin="10,0">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
@@ -72,11 +64,7 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </Grid>
-
-        <!-- TANKOLÁSOK NÉZET -->
         <Grid Grid.Row="1" x:Name="RefuelsContainer" IsVisible="False" RowDefinitions="42, *" RowSpacing="10" Margin="10,10,10,0">
-
-            <!-- Kompakt 1 soros Év + Hónap szűrő és Pop-up összesítő gomb -->
             <Grid Grid.Row="0" ColumnDefinitions="*, *, Auto" ColumnSpacing="8">
                 <Border BackgroundColor="#2C2C2C" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,0">
                     <Picker x:Name="RefuelYearPicker"
@@ -106,8 +94,6 @@
                         Padding="14,0"
                         Clicked="OnOpenRefuelStatsClicked" />
             </Grid>
-
-            <!-- Tankolások listája -->
             <CollectionView Grid.Row="1" x:Name="RefuelsListView" SelectionMode="None">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>

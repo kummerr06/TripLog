@@ -1,38 +1,42 @@
-using BeadandoProjekt.Models;
+Ôªøusing BeadandoProjekt.Models;
 using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text;
+using System.Windows.Input;
 
 namespace BeadandoProjekt.Views;
 
 public partial class HistoryPage : ContentPage
 {
     private readonly Services.DatabaseService _dbService = new();
-
-    // Az ˆsszes utaz·s, amit az adatb·zisbÛl betˆlt¸nk
     private List<Trip> _allTrips = new();
-
-    // Az ˆsszes tankol·s Ès az Èv/hÛnap sz˚rı ·llapotai
+    private TripFilterCriteria _currentTripFilter = new();
     private List<Refueling> _allRefuels = new();
     private List<int> _availableRefuelYears = new();
     private bool _isUpdatingRefuelPickers;
+    private bool _isLoading;
 
     private static readonly string[] RefuelMonthOptions =
     {
-        "EgÈsz Èv",
-        "Janu·r", "Febru·r", "M·rcius", "¡prilis",
-        "M·jus", "J˙nius", "J˙lius", "Augusztus",
-        "Szeptember", "OktÛber", "November", "December"
+        "Eg√©sz √©v",
+        "Janu√°r", "Febru√°r", "M√°rcius", "√Åprilis",
+        "M√°jus", "J√∫nius", "J√∫lius", "Augusztus",
+        "Szeptember", "Okt√≥ber", "November", "December"
     };
-
-    // A fel¸leten megjelenÌtett (sz˚rt) utaz·sok list·ja
     public ObservableCollection<Trip> DisplayedTrips { get; set; } = new();
-
-    // Dinamikus statisztik·k
     public int FilteredCount => DisplayedTrips.Count;
     public double FilteredDistance => DisplayedTrips.Sum(t => t.TotalDistanceKm);
+    public double FilteredAvgSpeed => DisplayedTrips.Count > 0 ? DisplayedTrips.Average(t => t.AverageSpeedKmh) : 0;
+    public double FilteredMaxDistance => DisplayedTrips.Count > 0 ? DisplayedTrips.Max(t => t.TotalDistanceKm) : 0;
+    public bool HasNoTrips => DisplayedTrips.Count == 0;
+    public ICommand ResetTripFilterCommand { get; }
 
     public HistoryPage()
     {
         InitializeComponent();
+
+        ResetTripFilterCommand = new Command(() => ApplyTripFilter(new TripFilterCriteria()));
+
         BindingContext = this;
         TripsListView.ItemsSource = DisplayedTrips;
     }
@@ -40,32 +44,52 @@ public partial class HistoryPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await LoadAllTripsAsync();
+        await LoadAllDataAsync();
     }
 
-    private async Task LoadAllTripsAsync()
+    private async Task LoadAllDataAsync()
     {
-        await _dbService.Init();
-        var trips = await _dbService.GetTripsAsync();
+        if (_isLoading) return;
+        _isLoading = true;
 
-        _allTrips = trips.OrderByDescending(t => t.StartTime).ToList();
-        ApplyFilter(t => true); // AlapbÛl minden megjelenik
-
-        // A tankol·sokat Ès a sz˚rıv·lasztÛkat is frissÌtj¸k (a Pop-up ˆsszesÌtıhˆz is kell)
-        await ReloadRefuelsAsync();
-    }
-
-    // --- Sz˚rı logika (Utaz·sok) ---
-    private void ApplyFilter(Func<Trip, bool> predicate, string sortOrder = "Leg˙jabb elˆl")
-    {
-        var filtered = _allTrips.Where(predicate).ToList();
-
-        // RendezÈs alkalmaz·sa
-        filtered = sortOrder switch
+        try
         {
-            "LegrÈgebbi elˆl" => filtered.OrderBy(t => t.StartTime).ToList(),
-            "Leghosszabb elˆl" => filtered.OrderByDescending(t => t.TotalDistanceKm).ToList(),
-            "Leggyorsabb elˆl" => filtered.OrderByDescending(t => t.AverageSpeedKmh).ToList(),
+            await _dbService.Init();
+            var trips = await _dbService.GetTripsAsync();
+
+            _allTrips = trips.OrderByDescending(t => t.StartTime).ToList();
+            ApplyTripFilter(_currentTripFilter);
+
+            await ReloadRefuelsAsync();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Bet√∂lt√©si hiba", $"Nem siker√ºlt bet√∂lteni az el≈ëzm√©nyeket: {ex.Message}", "OK");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void NotifyTripStatsChanged()
+    {
+        OnPropertyChanged(nameof(FilteredCount));
+        OnPropertyChanged(nameof(FilteredDistance));
+        OnPropertyChanged(nameof(FilteredAvgSpeed));
+        OnPropertyChanged(nameof(FilteredMaxDistance));
+        OnPropertyChanged(nameof(HasNoTrips));
+    }
+    private void ApplyTripFilter(TripFilterCriteria criteria)
+    {
+        _currentTripFilter = criteria;
+        var filtered = _allTrips.Where(criteria.Matches).ToList();
+
+        filtered = criteria.SortOrder switch
+        {
+            "Legr√©gebbi el√∂l" => filtered.OrderBy(t => t.StartTime).ToList(),
+            "Leghosszabb el√∂l" => filtered.OrderByDescending(t => t.TotalDistanceKm).ToList(),
+            "Leggyorsabb el√∂l" => filtered.OrderByDescending(t => t.AverageSpeedKmh).ToList(),
             _ => filtered.OrderByDescending(t => t.StartTime).ToList()
         };
 
@@ -75,57 +99,97 @@ public partial class HistoryPage : ContentPage
             DisplayedTrips.Add(trip);
         }
 
-        OnPropertyChanged(nameof(FilteredCount));
-        OnPropertyChanged(nameof(FilteredDistance));
+        NotifyTripStatsChanged();
+        UpdateTripChipHighlight();
     }
 
-    // --- Sz˚rıgombok szÌnÈnek frissÌtÈse ---
-    private void SetActiveChip(Button? activeBtn)
+    private void UpdateTripChipHighlight()
     {
         var defaultColor = Color.FromArgb("#3A3A3A");
+        var activeColor = Colors.DodgerBlue;
 
         BtnFilterAll.BackgroundColor = defaultColor;
         BtnFilterWeek.BackgroundColor = defaultColor;
         BtnFilterLong.BackgroundColor = defaultColor;
         BtnFilterPhoto.BackgroundColor = defaultColor;
+        BtnDetailedFilter.BackgroundColor = Color.FromArgb("#4CAF50");
+        BtnDetailedFilter.Text = "R√©szletes ‚öôÔ∏è";
 
-        if (activeBtn != null)
+        if (_currentTripFilter.IsDefault)
         {
-            activeBtn.BackgroundColor = Colors.DodgerBlue;
+            BtnFilterAll.BackgroundColor = activeColor;
+        }
+        else if (_currentTripFilter.ActivePreset == "Week" &&
+                 _currentTripFilter.MinDistanceKm <= 0 &&
+                 _currentTripFilter.MinAverageSpeedKmh <= 0 &&
+                 !_currentTripFilter.OnlyWithPhoto &&
+                 _currentTripFilter.SortOrder == "Leg√∫jabb el√∂l")
+        {
+            BtnFilterWeek.BackgroundColor = activeColor;
+        }
+        else if (!_currentTripFilter.StartDate.HasValue &&
+                 !_currentTripFilter.EndDate.HasValue &&
+                 Math.Abs(_currentTripFilter.MinDistanceKm - 10) < 0.01 &&
+                 _currentTripFilter.MinAverageSpeedKmh <= 0 &&
+                 !_currentTripFilter.OnlyWithPhoto &&
+                 _currentTripFilter.SortOrder == "Leg√∫jabb el√∂l")
+        {
+            BtnFilterLong.BackgroundColor = activeColor;
+        }
+        else if (!_currentTripFilter.StartDate.HasValue &&
+                 !_currentTripFilter.EndDate.HasValue &&
+                 _currentTripFilter.MinDistanceKm <= 0 &&
+                 _currentTripFilter.MinAverageSpeedKmh <= 0 &&
+                 _currentTripFilter.OnlyWithPhoto &&
+                 _currentTripFilter.SortOrder == "Leg√∫jabb el√∂l")
+        {
+            BtnFilterPhoto.BackgroundColor = activeColor;
+        }
+        else
+        {
+            BtnDetailedFilter.BackgroundColor = activeColor;
+            BtnDetailedFilter.Text = "R√©szletes ‚öôÔ∏è ‚óè";
         }
     }
-
-    // --- 1. Gyorssz˚rı Gombok EsemÈnyei ---
     private void OnFilterAllClicked(object sender, EventArgs e)
     {
-        SetActiveChip(sender as Button);
-        ApplyFilter(t => true);
+        ApplyTripFilter(new TripFilterCriteria());
     }
 
     private void OnFilterThisWeekClicked(object sender, EventArgs e)
     {
-        SetActiveChip(sender as Button);
-        var oneWeekAgo = DateTime.Now.AddDays(-7);
-        ApplyFilter(t => t.StartTime >= oneWeekAgo);
+        ApplyTripFilter(new TripFilterCriteria
+        {
+            StartDate = DateTime.Today.AddDays(-7),
+            EndDate = DateTime.Today,
+            ActivePreset = "Week"
+        });
     }
 
     private void OnFilterLongTripsClicked(object sender, EventArgs e)
     {
-        SetActiveChip(sender as Button);
-        ApplyFilter(t => t.TotalDistanceKm >= 10);
+        ApplyTripFilter(new TripFilterCriteria
+        {
+            MinDistanceKm = 10
+        });
     }
 
     private void OnFilterWithPhotoClicked(object sender, EventArgs e)
     {
-        SetActiveChip(sender as Button);
-        ApplyFilter(t => !string.IsNullOrEmpty(t.ImagePath));
+        ApplyTripFilter(new TripFilterCriteria
+        {
+            OnlyWithPhoto = true
+        });
     }
 
     private async void OnDetailedFilterClicked(object sender, EventArgs e)
     {
-        // Ha mÈg nem hoztad lÈtre a FilterPage.xaml-t, ideiglenesen kommentezd ki ezt a kÈt sort!
-        // var filterPage = new FilterPage(ApplyFilter);
-        // await Navigation.PushModalAsync(filterPage);
+        var filterPopup = new TripFilterPopupPage(
+            _allTrips,
+            _currentTripFilter,
+            onApply: updatedCriteria => ApplyTripFilter(updatedCriteria));
+
+        await Navigation.PushModalAsync(filterPopup, animated: true);
     }
 
     private async void OnTripSelected(object sender, SelectionChangedEventArgs e)
@@ -136,8 +200,6 @@ public partial class HistoryPage : ContentPage
             TripsListView.SelectedItem = null;
         }
     }
-
-    // --- 2. NÈzetv·ltÛ KapcsolÛ EsemÈnyei ---
     private void OnTripsTabClicked(object sender, EventArgs e)
     {
         BtnTripsTab.BackgroundColor = Colors.DodgerBlue;
@@ -163,8 +225,6 @@ public partial class HistoryPage : ContentPage
 
         await ReloadRefuelsAsync();
     }
-
-    // --- 3. Kattint·s az utaz·s k·rty·ra ---
     private async void OnTripTapped(object sender, TappedEventArgs e)
     {
         if (e.Parameter is Trip selectedTrip)
@@ -172,14 +232,12 @@ public partial class HistoryPage : ContentPage
             await Navigation.PushModalAsync(new TripDetailsPage(selectedTrip, _dbService));
         }
     }
-
-    // --- 4. TˆrlÈs (SwipeView) EsemÈnyek ---
     private async void OnDeleteTripInvoked(object sender, EventArgs e)
     {
         var swipeItem = sender as SwipeItem;
         if (swipeItem?.CommandParameter is Trip tripToDelete)
         {
-            bool confirm = await DisplayAlert("TˆrlÈs", "Biztosan tˆrˆlni szeretnÈd ezt az utaz·st?", "Igen", "MÈgse");
+            bool confirm = await DisplayAlert("T√∂rl√©s", "Biztosan t√∂r√∂lni szeretn√©d ezt az utaz√°st?", "Igen", "M√©gse");
             if (confirm)
             {
                 await _dbService.DeleteTripAsync(tripToDelete);
@@ -187,8 +245,7 @@ public partial class HistoryPage : ContentPage
                 _allTrips.Remove(tripToDelete);
                 DisplayedTrips.Remove(tripToDelete);
 
-                OnPropertyChanged(nameof(FilteredCount));
-                OnPropertyChanged(nameof(FilteredDistance));
+                NotifyTripStatsChanged();
             }
         }
     }
@@ -198,7 +255,7 @@ public partial class HistoryPage : ContentPage
         var swipeItem = sender as SwipeItem;
         if (swipeItem?.CommandParameter is Refueling refuelToDelete)
         {
-            bool confirm = await DisplayAlert("TˆrlÈs", "Biztosan tˆrˆlni szeretnÈd ezt a tankol·st?", "Igen", "MÈgse");
+            bool confirm = await DisplayAlert("T√∂rl√©s", "Biztosan t√∂r√∂lni szeretn√©d ezt a tankol√°st?", "Igen", "M√©gse");
             if (confirm)
             {
                 await _dbService.DeleteRefuelingAsync(refuelToDelete);
@@ -206,8 +263,6 @@ public partial class HistoryPage : ContentPage
             }
         }
     }
-
-    // --- 5. Nyugta csatol·sa Ès megtekintÈse ---
     private async void OnReceiptSwipeInvoked(object? sender, EventArgs e)
     {
         if (sender is SwipeItem swipeItem && swipeItem.CommandParameter is Refueling refueling)
@@ -228,19 +283,24 @@ public partial class HistoryPage : ContentPage
     {
         if (!refueling.HasReceipt)
         {
-            string action = await DisplayActionSheet("Nyugta csatol·sa", "MÈgse", null, "FotÛ kÈszÌtÈse", "KÈp a galÈri·bÛl");
+            string action = await DisplayActionSheet("Nyugta csatol√°sa", "M√©gse", null, "Fot√≥ k√©sz√≠t√©se", "K√©p a gal√©ri√°b√≥l");
             await PickAndSaveReceiptAsync(refueling, action);
         }
         else
         {
-            string action = await DisplayActionSheet("Nyugta kezelÈse", "MÈgse", "Nyugta tˆrlÈse", "Nyugta megtekintÈse", "⁄j fotÛ kÈszÌtÈse", "⁄j kÈp a galÈri·bÛl");
+            string action = await DisplayActionSheet("Nyugta kezel√©se", "M√©gse", "Nyugta t√∂rl√©se", "Nyugta megtekint√©se", "√öj fot√≥ k√©sz√≠t√©se", "√öj k√©p a gal√©ri√°b√≥l");
 
-            if (action == "Nyugta megtekintÈse")
+            if (action == "Nyugta megtekint√©se")
             {
                 await ShowReceiptPreviewAsync(refueling.ReceiptImagePath!);
             }
-            else if (action == "Nyugta tˆrlÈse")
+            else if (action == "Nyugta t√∂rl√©se")
             {
+                if (!string.IsNullOrEmpty(refueling.ReceiptImagePath) && File.Exists(refueling.ReceiptImagePath))
+                {
+                    try { File.Delete(refueling.ReceiptImagePath); } catch {}
+                }
+
                 refueling.ReceiptImagePath = null;
                 await _dbService.UpdateRefuelingAsync(refueling);
                 await ReloadRefuelsAsync();
@@ -254,43 +314,63 @@ public partial class HistoryPage : ContentPage
 
     private async Task PickAndSaveReceiptAsync(Refueling refueling, string? action)
     {
-        FileResult? photo = null;
+        if (string.IsNullOrEmpty(action) || action == "M√©gse") return;
 
-        if (action == "FotÛ kÈszÌtÈse" || action == "⁄j fotÛ kÈszÌtÈse")
+        try
         {
-            if (MediaPicker.Default.IsCaptureSupported)
+            FileResult? photo = null;
+
+            if (action == "Fot√≥ k√©sz√≠t√©se" || action == "√öj fot√≥ k√©sz√≠t√©se")
+            {
+                if (!MediaPicker.Default.IsCaptureSupported)
+                {
+                    await DisplayAlert("Nem t√°mogatott", "Ez az eszk√∂z nem t√°mogatja a f√©nyk√©pez√©st.", "OK");
+                    return;
+                }
                 photo = await MediaPicker.Default.CapturePhotoAsync();
+            }
+            else if (action == "K√©p a gal√©ri√°b√≥l" || action == "√öj k√©p a gal√©ri√°b√≥l")
+            {
+                photo = await MediaPicker.Default.PickPhotoAsync();
+            }
+
+            if (photo == null) return;
+
+            string ext = Path.GetExtension(photo.FileName);
+            if (string.IsNullOrWhiteSpace(ext)) ext = ".jpg";
+
+            string fileName = $"receipt_{refueling.Id}_{DateTime.Now:yyyyMMddHHmmss}{ext}";
+            string localPath = Path.Combine(FileSystem.AppDataDirectory, fileName);
+
+            using Stream sourceStream = await photo.OpenReadAsync();
+            using FileStream localFileStream = File.OpenWrite(localPath);
+            await sourceStream.CopyToAsync(localFileStream);
+
+            refueling.ReceiptImagePath = localPath;
+            await _dbService.UpdateRefuelingAsync(refueling);
+            await ReloadRefuelsAsync();
         }
-        else if (action == "KÈp a galÈri·bÛl" || action == "⁄j kÈp a galÈri·bÛl")
+        catch (PermissionException)
         {
-            photo = await MediaPicker.Default.PickPhotoAsync();
+            await DisplayAlert("Enged√©ly sz√ºks√©ges", "A nyugta csatol√°s√°hoz enged√©lyezd a kamera vagy a t√°rhely hozz√°f√©r√©st.", "OK");
         }
-
-        if (photo == null) return;
-
-        string fileName = $"receipt_{refueling.Id}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(photo.FileName)}";
-        string localPath = Path.Combine(FileSystem.AppDataDirectory, fileName);
-
-        using Stream sourceStream = await photo.OpenReadAsync();
-        using FileStream localFileStream = File.OpenWrite(localPath);
-        await sourceStream.CopyToAsync(localFileStream);
-
-        refueling.ReceiptImagePath = localPath;
-        await _dbService.UpdateRefuelingAsync(refueling);
-        await ReloadRefuelsAsync();
+        catch (Exception ex)
+        {
+            await DisplayAlert("Hiba", $"Nem siker√ºlt menteni a nyugt√°t: {ex.Message}", "OK");
+        }
     }
 
     private async Task ShowReceiptPreviewAsync(string imagePath)
     {
         if (!File.Exists(imagePath))
         {
-            await DisplayAlert("Hiba", "A nyugta kÈpf·jlja nem tal·lhatÛ.", "OK");
+            await DisplayAlert("Hiba", "A nyugta k√©pf√°jlja nem tal√°lhat√≥.", "OK");
             return;
         }
 
         var closeButton = new Button
         {
-            Text = "Bez·r·s",
+            Text = "Bez√°r√°s",
             BackgroundColor = Colors.DodgerBlue,
             TextColor = Colors.White,
             CornerRadius = 10,
@@ -316,8 +396,6 @@ public partial class HistoryPage : ContentPage
 
         await Navigation.PushModalAsync(previewPage);
     }
-
-    // --- 6. Tankol·sok betˆltÈse, Èv/hÛnap sz˚rÈs Ès Pop-up statisztika ---
     private async Task ReloadRefuelsAsync()
     {
         await _dbService.Init();
@@ -338,7 +416,7 @@ public partial class HistoryPage : ContentPage
 
         int previouslySelectedMonth = RefuelMonthPicker.SelectedIndex >= 0
             ? RefuelMonthPicker.SelectedIndex
-            : 0; // 0 = EgÈsz Èv
+            : 0;
 
         _availableRefuelYears = _allRefuels
             .Select(r => r.Date.Year)
@@ -376,7 +454,7 @@ public partial class HistoryPage : ContentPage
         }
 
         int selectedYear = _availableRefuelYears[RefuelYearPicker.SelectedIndex];
-        int selectedMonth = Math.Max(0, RefuelMonthPicker.SelectedIndex); // 0 = EgÈsz Èv, 1..12 = adott hÛnap
+        int selectedMonth = Math.Max(0, RefuelMonthPicker.SelectedIndex);
 
         var filtered = _allRefuels
             .Where(r => r.Date.Year == selectedYear && (selectedMonth == 0 || r.Date.Month == selectedMonth))
@@ -417,5 +495,46 @@ public partial class HistoryPage : ContentPage
             });
 
         await Navigation.PushModalAsync(popup, animated: true);
+    }
+    private async void OnExportCsvClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            var sb = new StringBuilder();
+            var hu = new CultureInfo("hu-HU");
+
+            if (TripsContainer.IsVisible)
+            {
+                sb.AppendLine("Id≈ëpont;T√°vols√°g (km);√Åtlagsebess√©g (km/h)");
+                foreach (var trip in DisplayedTrips)
+                {
+                    sb.AppendLine($"{trip.StartTime:yyyy.MM.dd HH:mm};{trip.TotalDistanceKm.ToString("F2", hu)};{trip.AverageSpeedKmh.ToString("F1", hu)}");
+                }
+            }
+            else
+            {
+                sb.AppendLine("D√°tum;Mennyis√©g (liter);√ñsszeg (Ft);Egys√©g√°r (Ft/l);Nyugta csatolva");
+                var currentRefuels = RefuelsListView.ItemsSource as IEnumerable<Refueling> ?? _allRefuels;
+                foreach (var r in currentRefuels)
+                {
+                    double unitPrice = r.Liters > 0 ? r.PriceHuf / r.Liters : 0;
+                    sb.AppendLine($"{r.Date:yyyy.MM.dd};{r.Liters.ToString("F2", hu)};{r.PriceHuf};{unitPrice.ToString("F1", hu)};{(r.HasReceipt ? "Igen" : "Nem")}");
+                }
+            }
+
+            string prefix = TripsContainer.IsVisible ? "utazasok" : "tankolasok";
+            string filePath = Path.Combine(FileSystem.CacheDirectory, $"{prefix}_{DateTime.Now:yyyyMMdd_HHmm}.csv");
+            await File.WriteAllTextAsync(filePath, sb.ToString(), Encoding.UTF8);
+
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "El≈ëzm√©nyek export√°l√°sa (CSV)",
+                File = new ShareFile(filePath)
+            });
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Export√°l√°si hiba", $"Nem siker√ºlt l√©trehozni a CSV f√°jlt: {ex.Message}", "OK");
+        }
     }
 }

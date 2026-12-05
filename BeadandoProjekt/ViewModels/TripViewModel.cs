@@ -26,7 +26,6 @@ namespace BeadandoProjekt.ViewModels
         [ObservableProperty]
         private Color buttonColor = Colors.ForestGreen;
 
-        // Ezt a kettőt fogjuk most használni
         [ObservableProperty]
         private double maxSpeed;
 
@@ -60,7 +59,6 @@ namespace BeadandoProjekt.ViewModels
                 ButtonText = "Utazás Leállítása";
                 ButtonColor = Colors.Firebrick;
 
-                // Változók nullázása új utazásnál
                 Distance = 0.0;
                 CurrentSpeed = "0";
                 MaxSpeed = 0;
@@ -101,7 +99,6 @@ namespace BeadandoProjekt.ViewModels
                     _currentTrip.MaxSpeedKmh = MaxSpeed;
                     _currentTrip.AverageSpeedKmh = AvgSpeed;
 
-                    // --- ÚJ RÉSZ: Kép csatolása ---
                     string action = await Shell.Current.DisplayActionSheet("Szeretnél képet csatolni az utazáshoz?", "Kihagyás", null, "Fényképezés", "Galéria");
 
                     try
@@ -123,8 +120,6 @@ namespace BeadandoProjekt.ViewModels
                         {
                             photo = await MediaPicker.Default.PickPhotoAsync();
                         }
-
-                        // Ha választott/készített képet, elmentjük
                         if (photo != null)
                         {
                             _currentTrip.ImagePath = await SaveImageAsync(photo);
@@ -132,11 +127,8 @@ namespace BeadandoProjekt.ViewModels
                     }
                     catch (Exception ex)
                     {
-                        // Ha a felhasználó pl. nem ad engedélyt a kamerához
                         await Shell.Current.DisplayAlert("Hiba", $"Nem sikerült a kép csatolása: {ex.Message}", "OK");
                     }
-                    // --- ÚJ RÉSZ VÉGE ---
-
                     await _databaseService.SaveTripAsync(_currentTrip);
                 }
 
@@ -162,8 +154,6 @@ namespace BeadandoProjekt.ViewModels
                         }
 
                         LocationUpdated?.Invoke(this, location);
-
-                        // 1. Sebesség számítás és Maximum keresés
                         double speedKmh = location.Speed.HasValue ? location.Speed.Value * 3.6 : 0;
                         if (speedKmh < 0) speedKmh = 0;
                         CurrentSpeed = speedKmh.ToString("F0");
@@ -172,8 +162,6 @@ namespace BeadandoProjekt.ViewModels
                         {
                             MaxSpeed = speedKmh;
                         }
-
-                        // 2. Távolság számítás
                         if (_lastLocation != null)
                         {
                             double distanceInMeters = _lastLocation.CalculateDistance(location, DistanceUnits.Kilometers) * 1000;
@@ -182,8 +170,6 @@ namespace BeadandoProjekt.ViewModels
                             {
                                 Distance += (distanceInMeters / 1000.0);
                                 _lastLocation = location;
-
-                                // 3. Átlagsebesség folyamatos frissítése (v = s / t)
                                 if (_currentTrip != null && Distance > 0)
                                 {
                                     double elapsedHours = (DateTime.Now - _currentTrip.StartTime).TotalHours;
@@ -215,7 +201,6 @@ namespace BeadandoProjekt.ViewModels
                 }
                 catch (Exception)
                 {
-                    // Átugorjuk az esetleges átmeneti GPS hibákat
                 }
 
                 await Task.Delay(2000, cancellationToken);
@@ -223,7 +208,6 @@ namespace BeadandoProjekt.ViewModels
         }
         private async Task<string> SaveImageAsync(FileResult photo)
         {
-            // Generálunk egy egyedi fájlnevet, hogy ne írják felül egymást a képek
             var fileName = $"{Guid.NewGuid()}_{photo.FileName}";
             var newFile = Path.Combine(FileSystem.AppDataDirectory, fileName);
 
