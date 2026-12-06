@@ -120,7 +120,8 @@ public partial class TripPage : ContentPage
     {
         if (_useGpsHeading) return;
 
-        _targetRotation = e.Reading.HeadingMagneticNorth;
+        if (double.IsFinite(e.Reading.HeadingMagneticNorth))
+            _targetRotation = e.Reading.HeadingMagneticNorth;
     }
 
     private void OnLocationUpdated(object? sender, Microsoft.Maui.Devices.Sensors.Location location)
@@ -142,7 +143,7 @@ public partial class TripPage : ContentPage
                     _currentRenderedPoint = new Mapsui.MPoint(newPoint.X, newPoint.Y);
                     _targetGpsPoint = new Mapsui.MPoint(newPoint.X, newPoint.Y);
 
-                    if (location.Course.HasValue && (location.Speed ?? 0) >= GpsHeadingMinSpeedMps)
+                    if (location.Course.HasValue && double.IsFinite(location.Course.Value) && (location.Speed ?? 0) >= GpsHeadingMinSpeedMps)
                     {
                         _currentRenderedRotation = location.Course.Value;
                         _targetRotation = location.Course.Value;
@@ -174,7 +175,7 @@ public partial class TripPage : ContentPage
 
                 if (_useGpsHeading)
                 {
-                    if (location.Course.HasValue)
+                    if (location.Course.HasValue && double.IsFinite(location.Course.Value))
                     {
                         _targetRotation = location.Course.Value;
                     }
@@ -202,11 +203,16 @@ public partial class TripPage : ContentPage
         double dtSeconds = _frameStopwatch.Elapsed.TotalSeconds;
         _frameStopwatch.Restart();
 
-        if (_currentRenderedPoint == null || _targetGpsPoint == null || _carFeature == null)
+        if (_currentRenderedPoint == null || _targetGpsPoint == null)
             return;
+
         double rotFactor = 1.0 - Math.Exp(-14.0 * dtSeconds);
-        _currentRenderedRotation = LerpAngle(_currentRenderedRotation, _targetRotation, rotFactor);
-        SetCarRotation(_currentRenderedRotation);
+        double nextRotation = LerpAngle(_currentRenderedRotation, _targetRotation, rotFactor);
+        if (double.IsFinite(nextRotation))
+        {
+            _currentRenderedRotation = nextRotation;
+            SetCarRotation(_currentRenderedRotation);
+        }
 
         double timeSinceLastGps = (DateTime.UtcNow - _lastGpsTime).TotalSeconds;
         if (_isMovingByGps && _currentSpeedMps > 0.5 && timeSinceLastGps < 4.5)
@@ -233,8 +239,11 @@ public partial class TripPage : ContentPage
             _currentRenderedPoint.Y += (_targetGpsPoint.Y - _currentRenderedPoint.Y) * posFactor;
         }
 
-        _carFeature.Point.X = _currentRenderedPoint.X;
-        _carFeature.Point.Y = _currentRenderedPoint.Y;
+        if (_carLayer != null && double.IsFinite(_currentRenderedPoint.X) && double.IsFinite(_currentRenderedPoint.Y))
+        {
+            _carFeature = new PointFeature(new Mapsui.MPoint(_currentRenderedPoint.X, _currentRenderedPoint.Y));
+            _carLayer.Features = new[] { _carFeature };
+        }
 
         if (_routeCoordinates.Count >= 1 && _routeLayer != null)
         {
@@ -261,6 +270,8 @@ public partial class TripPage : ContentPage
 
     private void SetCarRotation(double degrees)
     {
+        if (!double.IsFinite(degrees)) return;
+
         if (_carStyle is ImageStyle imageStyle)
             imageStyle.SymbolRotation = degrees;
         else if (_carStyle is SymbolStyle symbolStyle)
